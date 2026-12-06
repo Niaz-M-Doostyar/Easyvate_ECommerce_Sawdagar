@@ -61,17 +61,38 @@ router.get('/', optionalAuth, async (req, res) => {
       ];
     }
 
-    const orderBy = buildOrderBy(sort);
+    const include = {
+      images: { orderBy: { sortOrder: 'asc' }, take: 5 },
+      category: true,
+      supplier: { select: { id: true, companyName: true, fullName: true, supplierVerified: true, province: true } },
+    };
+    if (sort === 'best_seller') {
+      const ranked = await prisma.orderItem.groupBy({
+        by: ['productId'],
+        where: { order: { status: 'delivered' }, product: where },
+        _sum: { quantity: true },
+        orderBy: [{ _sum: { quantity: 'desc' } }, { productId: 'asc' }],
+      });
+      const ids = ranked.slice(skip, skip + take).map((row) => row.productId);
+      const matches = ids.length
+        ? await prisma.product.findMany({ where: { ...where, id: { in: ids } }, include })
+        : [];
+      const byId = new Map(matches.map((product) => [product.id, product]));
+      const total = ranked.length;
+      const totalPages = Math.max(1, Math.ceil(total / limit));
+      return res.json({
+        products: ids.map((id) => byId.get(id)).filter(Boolean),
+        total,
+        totalPages,
+        pagination: { page, limit, total, totalPages },
+      });
+    }
 
     const [products, total] = await Promise.all([
       prisma.product.findMany({
         where,
-        include: {
-          images: { orderBy: { sortOrder: 'asc' }, take: 5 },
-          category: true,
-          supplier: { select: { id: true, companyName: true, fullName: true, supplierVerified: true, province: true } },
-        },
-        orderBy,
+        include,
+        orderBy: buildOrderBy(sort),
         skip,
         take,
       }),

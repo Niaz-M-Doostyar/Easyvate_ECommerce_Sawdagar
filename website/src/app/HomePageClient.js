@@ -158,6 +158,7 @@ export default function HomePageClient({
   initialProducts = [],
   initialSponsoredProducts = [],
   initialBlogPosts = [],
+  bestSellerProducts = null,
 }) {
   const { lang, t } = useLanguage();
   const { categories: siteCategories, siteContent, getName: siteGetName } = useSiteData();
@@ -274,7 +275,8 @@ export default function HomePageClient({
     const compareAt = Number(product.suggestedPrice || product.wholesaleCost || 0);
     return currentPrice > 0 && compareAt > currentPrice;
   }).slice(0, 3);
-  const bestSellerProducts = realProducts.slice(0, 3);
+  const bestSellerIds = new Set(asArray(bestSellerProducts).map((product) => product.id));
+  const newArrivalProducts = realProducts.filter((product) => !bestSellerIds.has(product.id)).slice(0, 3);
   const ratedProducts = realProducts.filter((product) => Number(product.averageRating || product.rating || 0) > 0);
   const topRatedProducts = (ratedProducts.length > 0
     ? [...ratedProducts].sort((a, b) => Number(b.averageRating || b.rating || 0) - Number(a.averageRating || a.rating || 0))
@@ -391,10 +393,15 @@ export default function HomePageClient({
   const listPanels = [
     onSaleProducts.length > 0
       ? { title: 'On Sale', href: '/search?sort=price_asc', products: onSaleProducts }
-      : { title: 'New Arrivals', href: '/search?sort=newest', products: trendingProducts.slice(0, 3) },
-    { title: 'Best Seller', href: '/search?sort=best_seller', products: bestSellerProducts },
+      : { title: 'New Arrivals', href: '/search?sort=newest', products: newArrivalProducts },
+    {
+      title: 'Best Seller',
+      href: '/search?sort=best_seller',
+      products: asArray(bestSellerProducts),
+      emptyMessage: bestSellerProducts ? 'No delivered sales yet.' : 'Sales rankings are temporarily unavailable.',
+    },
     { title: 'Top Rated', href: '/search?sort=price_desc', products: topRatedProducts },
-  ].filter((panel) => panel.products.length > 0);
+  ].filter((panel) => panel.products.length > 0 || (panel.emptyMessage && realProducts.length > 0));
 
   return (
     <div className="f2-market-home sd-home">
@@ -638,6 +645,7 @@ export default function HomePageClient({
                   {panel.products.map((product) => (
                     <MocartProductListItem key={product.id} product={product} />
                   ))}
+                  {panel.products.length === 0 && <p>{panel.emptyMessage}</p>}
                 </article>
               ))}
             </div>

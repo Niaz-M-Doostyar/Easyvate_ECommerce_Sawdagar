@@ -417,6 +417,7 @@ function SearchContent() {
                       <option value="price_asc">{t?.("price_low_high") || "Price: low to high"}</option>
                       <option value="price_desc">{t?.("price_high_low") || "Price: high to low"}</option>
                       <option value="newest">{t?.("newest_first") || "Newest first"}</option>
+                      <option value="best_seller">{t?.("best_seller") || "Best Seller"}</option>
                       <option value="name_asc">{t?.("name_az") || "Name: A–Z"}</option>
                     </select>
                   </label>
