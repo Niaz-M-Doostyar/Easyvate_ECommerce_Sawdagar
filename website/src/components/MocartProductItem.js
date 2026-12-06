@@ -5,10 +5,8 @@ import { memo, useEffect, useState } from 'react';
 import { useCart } from '@/contexts/CartContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { formatPrice } from '@/lib/currency';
-import { normalizeImageUrl, responsiveImage } from '@/lib/image';
+import { normalizeImageUrl, recoverProductImage, responsiveImage } from '@/lib/image';
 import QuickViewModal from './CleanQuickViewModal';
-
-const FALLBACK_IMG = '/assets/img/product/e1.png';
 
 function normalizeImg(src) {
   return normalizeImageUrl(src);
@@ -37,7 +35,6 @@ const MocartProductItem = memo(function MocartProductItem({ product, showBadge =
   const { lang, t } = useLanguage();
   const [isNew, setIsNew] = useState(false);
   const [showModal, setShowModal] = useState(false);
-  const [imgError, setImgError] = useState(false);
   const [adding, setAdding] = useState(false);
 
   useEffect(() => {
@@ -49,8 +46,6 @@ const MocartProductItem = memo(function MocartProductItem({ product, showBadge =
     setIsNew(Number.isFinite(createdAt) && Date.now() - createdAt < 7 * 86400000);
   }, [product?.createdAt]);
 
-  useEffect(() => setImgError(false), [product?.id]);
-
   if (!product) return null;
 
   const name = localizedValue(product, 'name', lang) || 'Product';
@@ -60,7 +55,6 @@ const MocartProductItem = memo(function MocartProductItem({ product, showBadge =
     widths: [160, 280, 420, 560],
     sizes: '(max-width: 767px) calc((100vw - 76px) / 3), (max-width: 991px) 28vw, (max-width: 1199px) 21vw, 260px',
   });
-  const imgSrc = imgError ? FALLBACK_IMG : optSrc;
   const { price, oldPrice } = productPrice(product);
   const isOutOfStock = Number(product.stock) <= 0;
   const discount = oldPrice ? Math.round(((oldPrice - price) / oldPrice) * 100) : 0;
@@ -92,7 +86,7 @@ const MocartProductItem = memo(function MocartProductItem({ product, showBadge =
       <div className="product-img sd-product-media">
         {badge}
         <Link href={`/products/${product.id}`} className="sd-product-image-link" aria-label={`View ${name}`}>
-          <img src={imgSrc} srcSet={imgError ? undefined : optSrcSet} sizes={imgError ? undefined : optSizes} alt={name} loading="lazy" decoding="async" onError={() => setImgError(true)} />
+          <img key={rawImg} src={optSrc} srcSet={optSrcSet} sizes={optSizes} alt={name} loading="lazy" decoding="async" onError={(event) => recoverProductImage(event, rawImg)} />
         </Link>
         <div className="sd-product-actions">
           <button type="button" onClick={() => setShowModal(true)} aria-label={`${quickViewLabel}: ${name}`} title={quickViewLabel}>
@@ -142,15 +136,13 @@ export const MocartProductListItem = memo(function MocartProductListItem({ produ
   const { addToCart } = useCart();
   const { lang, t } = useLanguage();
   const [showModal, setShowModal] = useState(false);
-  const [imgError, setImgError] = useState(false);
   const [adding, setAdding] = useState(false);
-
-  useEffect(() => setImgError(false), [product?.id]);
 
   if (!product) return null;
 
   const name = localizedValue(product, 'name', lang) || 'Product';
-  const image = responsiveImage(normalizeImg(product.images?.[0]), { widths: [80, 160, 280], sizes: '76px' });
+  const rawImg = normalizeImg(product.images?.[0]);
+  const image = responsiveImage(rawImg, { widths: [80, 160, 280], sizes: '76px' });
   const { price, oldPrice } = productPrice(product);
   const inStock = Number(product.stock) > 0;
   const rating = Number(product.averageRating || product.rating || 0);
@@ -169,7 +161,7 @@ export const MocartProductListItem = memo(function MocartProductListItem({ produ
   return (
     <article className="product-list-item sd-product-list-item">
       <Link href={`/products/${product.id}`} className="sd-product-list-image">
-        <img src={imgError ? FALLBACK_IMG : image.src} srcSet={imgError ? undefined : image.srcSet} sizes={imgError ? undefined : image.sizes} alt={name} loading="lazy" decoding="async" onError={() => setImgError(true)} />
+        <img key={rawImg} {...image} alt={name} loading="lazy" decoding="async" onError={(event) => recoverProductImage(event, rawImg)} />
       </Link>
       <div className="sd-product-list-content">
         <h3><Link href={`/products/${product.id}`}>{name}</Link></h3>

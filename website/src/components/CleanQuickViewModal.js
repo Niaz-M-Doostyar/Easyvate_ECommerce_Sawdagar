@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { useCart } from '@/contexts/CartContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { formatPrice } from '@/lib/currency';
-import { normalizeImageUrl, responsiveImage } from '@/lib/image';
+import { normalizeImageUrl, recoverProductImage, responsiveImage } from '@/lib/image';
 
 const FALLBACK_IMAGE = '/assets/img/product/e1.png';
 
@@ -138,7 +138,7 @@ export default function CleanQuickViewModal({ product, onClose }) {
             <div className="sd-quick-thumbnails" aria-label="Choose product image">
               {images.map((src, index) => (
                 <button type="button" key={`${src}-${index}`} className={index === active ? 'active' : ''} onClick={() => setActive(index)} aria-label={`Show image ${index + 1}`} aria-pressed={index === active}>
-                  <img {...responsiveImage(src, { widths: [80, 160, 280], sizes: '64px' })} alt="" loading="lazy" decoding="async" />
+                  <img {...responsiveImage(src, { widths: [80, 160, 280], sizes: '64px' })} alt="" loading="lazy" decoding="async" onError={(event) => recoverProductImage(event, src)} />
                 </button>
               ))}
             </div>

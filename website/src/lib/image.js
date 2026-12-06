@@ -46,7 +46,7 @@ function nearestAllowed(value, allowed, fallback) {
 }
 
 function variantUrl(upload, width, quality, lossless) {
-  const params = new URLSearchParams({ src: upload.pathname, w: String(width) });
+  const params = new URLSearchParams({ src: upload.pathname, w: String(width), preview: '2' });
   if (lossless) params.set('lossless', '1');
   else params.set('q', String(nearestAllowed(quality, IMAGE_QUALITIES, 75)));
   // Retain explicit source versioning without passing it as part of a filename.
@@ -96,3 +96,14 @@ export function responsiveImage(src, { widths = [320, 560, 800], quality = 75, l
 }
 
 export { FALLBACK_PRODUCT_IMAGE };
+
+export function recoverProductImage(event, original) {
+  const image = event.currentTarget;
+  const current = image.getAttribute('src');
+  const hadCandidates = image.hasAttribute('srcset');
+  image.removeAttribute('srcset');
+  image.removeAttribute('sizes');
+  const source = normalizeImageUrl(original);
+  if (current === FALLBACK_PRODUCT_IMAGE) return;
+  image.src = source !== current || hadCandidates ? source : FALLBACK_PRODUCT_IMAGE;
+}

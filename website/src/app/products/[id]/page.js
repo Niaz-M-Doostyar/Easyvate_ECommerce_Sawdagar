@@ -8,16 +8,9 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { useToast } from "@/contexts/ToastContext";
 import { formatPrice } from "@/lib/currency";
 import { safeJsonParse } from "@/lib/utils";
-import { responsiveImage } from "@/lib/image";
+import { recoverProductImage, responsiveImage } from "@/lib/image";
 
 const FALLBACK_IMAGE = "/assets/img/product/placeholder.png";
-
-function handleImageError(event) {
-  const image = event.currentTarget;
-  image.removeAttribute('srcset');
-  image.removeAttribute('sizes');
-  if (image.getAttribute('src') !== FALLBACK_IMAGE) image.src = FALLBACK_IMAGE;
-}
 
 function ProductDetailSkeleton() {
   return (
@@ -257,7 +250,7 @@ export default function ProductDetailPage({ params }) {
                       alt=""
                       loading="lazy"
                       decoding="async"
-                      onError={handleImageError}
+                      onError={(event) => recoverProductImage(event, image)}
                     />
                   </button>
                 ))}
@@ -267,12 +260,12 @@ export default function ProductDetailPage({ params }) {
             <div className="swd-product-main-image">
               <button type="button" className="swd-product-image-open" onClick={() => { setZoom(1); setViewerOpen(true); }} aria-label={t("view_image") || "Open and zoom product image"}>
               <img
-                key={selectedImage}
+                key={images[selectedImage] || FALLBACK_IMAGE}
                 {...responsiveImage(images[selectedImage] || FALLBACK_IMAGE, { widths: [420, 760, 1200], sizes: '(max-width: 767px) 90vw, (max-width: 1199px) 50vw, 640px' })}
                 alt={selectedImage === 0 ? productName : `${productName} ${selectedImage + 1}`}
                 fetchPriority="high"
                 decoding="async"
-                onError={handleImageError}
+                onError={(event) => recoverProductImage(event, images[selectedImage])}
               />
               </button>
 

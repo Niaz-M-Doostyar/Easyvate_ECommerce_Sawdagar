@@ -159,7 +159,7 @@ export default function HomePageClient({
   initialSponsoredProducts = [],
   initialBlogPosts = [],
 }) {
-  const { lang } = useLanguage();
+  const { lang, t } = useLanguage();
   const { categories: siteCategories, siteContent, getName: siteGetName } = useSiteData();
   const [products, setProducts] = useState(asArray(initialProducts));
   const [sponsoredProducts, setSponsoredProducts] = useState(asArray(initialSponsoredProducts));
@@ -284,11 +284,11 @@ export default function HomePageClient({
   const tabCategories = categories
     .filter((category) => realProducts.some((product) => productBelongsToCategory(product, category)))
     .slice(0, 6);
-  const selectedCategory = tabCategories.find((category) => String(category.id) === String(activeTab))
-    || tabCategories[0];
+  const selectedCategory = tabCategories.find((category) => String(category.id) === String(activeTab));
+  const allProductsLabel = t?.('all_products') || 'All Products';
   const tabProducts = selectedCategory
     ? realProducts.filter((product) => productBelongsToCategory(product, selectedCategory)).slice(0, 8)
-    : [];
+    : realProducts;
 
   const videoId = getYouTubeId(video.videoUrl);
   const videoImage = imageSource(video.backgroundImage);
@@ -389,7 +389,9 @@ export default function HomePageClient({
   };
 
   const listPanels = [
-    { title: 'On Sale', href: '/search?sort=price_asc', products: onSaleProducts },
+    onSaleProducts.length > 0
+      ? { title: 'On Sale', href: '/search?sort=price_asc', products: onSaleProducts }
+      : { title: 'New Arrivals', href: '/search?sort=newest', products: trendingProducts.slice(0, 3) },
     { title: 'Best Seller', href: '/search?sort=best_seller', products: bestSellerProducts },
     { title: 'Top Rated', href: '/search?sort=price_desc', products: topRatedProducts },
   ].filter((panel) => panel.products.length > 0);
@@ -499,11 +501,20 @@ export default function HomePageClient({
         tinted
       />
 
-      {tabCategories.length > 0 && tabProducts.length > 0 && (
+      {tabProducts.length > 0 && (
         <section className="sd-section">
           <div className="container">
-            <SectionHeading title="Popular Items" actionHref="/search" actionLabel="All Products" />
+            <SectionHeading title="Popular Items" actionHref="/search" actionLabel="View All" />
             <div className="sd-product-tabs" role="tablist" aria-label="Popular product categories">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={!selectedCategory}
+                className={!selectedCategory ? 'active' : ''}
+                onClick={() => setActiveTab(null)}
+              >
+                {allProductsLabel}
+              </button>
               {tabCategories.map((category) => {
                 const isActive = String(category.id) === String(selectedCategory?.id);
                 return (
