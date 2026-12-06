@@ -13,7 +13,6 @@ const OFFER_IMAGE_FALLBACKS = [
   '/assets/img/home/offer-discover-20261006.jpg',
   '/assets/img/home/offer-latest-20261006.jpg',
 ];
-const CAMPAIGN_IMAGE_FALLBACK = '/assets/img/home/campaign-marketplace-20261006.jpg';
 
 function asArray(value) {
   return Array.isArray(value) ? value.filter(Boolean) : [];
@@ -233,7 +232,6 @@ export default function HomePageClient({
   ));
   const brandsConfig = home.brands || {};
   const brandItems = asArray(home.brandItems).filter((brand) => brand?.name || imageSource(brand?.image));
-  const bigBanner = home.bigBanner || {};
   const video = home.video || {};
   const dealOfWeek = home.dealOfWeek || {};
   const gallery = home.gallery || {};
@@ -294,13 +292,6 @@ export default function HomePageClient({
 
   const videoId = getYouTubeId(video.videoUrl);
   const videoImage = imageSource(video.backgroundImage);
-  const bigBannerImage = imageSource(bigBanner.image) || CAMPAIGN_IMAGE_FALLBACK;
-  const hasBigBanner = Boolean(bigBannerImage && (
-    bigBanner.subtitle
-    || bigBanner.title
-    || bigBanner.description
-    || (bigBanner.buttonLabel && bigBanner.buttonHref)
-  ));
   const dealImage = imageSource(dealOfWeek.image);
   const dealTarget = dealOfWeek.endsAt || dealOfWeek.countdownDate;
   const hasDeal = Boolean(
@@ -568,36 +559,6 @@ export default function HomePageClient({
                 </article>
               ))}
             </StorefrontCarousel>
-          </div>
-        </section>
-      )}
-
-      {hasBigBanner && (
-        <section className="sd-section">
-          <div className="container">
-            <div className="sd-collection-banner">
-              <div className="sd-collection-media">
-                <ContentImage
-                  src={bigBannerImage}
-                  widths={[420, 760, 1200]}
-                  sizes="(max-width: 991px) 90vw, 700px"
-                  alt=""
-                  loading="lazy"
-                  decoding="async"
-                  onError={(event) => applyImageFallback(event, CAMPAIGN_IMAGE_FALLBACK)}
-                />
-              </div>
-              <div className="sd-collection-copy">
-                {bigBanner.subtitle && <span>{bigBanner.subtitle}</span>}
-                {bigBanner.title && <h2>{bigBanner.title}</h2>}
-                {bigBanner.description && <p>{bigBanner.description}</p>}
-                {bigBanner.buttonLabel && bigBanner.buttonHref && (
-                  <Link href={bigBanner.buttonHref} className="sd-button sd-button-dark">
-                    {bigBanner.buttonLabel} <i className="far fa-arrow-right" aria-hidden="true" />
-                  </Link>
-                )}
-              </div>
-            </div>
           </div>
         </section>
       )}
