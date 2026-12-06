@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useSiteData } from '@/contexts/SiteDataContext';
 import MocartProductItem, { MocartProductListItem } from '@/components/MocartProductItem';
-import { DealCountdown, StorefrontCarousel, StorefrontHero } from '@/components/StorefrontCarousel';
+import { StorefrontCarousel, StorefrontHero } from '@/components/StorefrontCarousel';
 import { optimizedImageUrl, responsiveImage } from '@/lib/image';
 
 const OFFER_IMAGE_FALLBACKS = [
@@ -233,7 +233,6 @@ export default function HomePageClient({
   const brandsConfig = home.brands || {};
   const brandItems = asArray(home.brandItems).filter((brand) => brand?.name || imageSource(brand?.image));
   const video = home.video || {};
-  const dealOfWeek = home.dealOfWeek || {};
   const gallery = home.gallery || {};
   const testimonials = home.testimonials || {};
   const testimonialItems = asArray(home.testimonialItems).filter((item) => item?.text || item?.review || item?.comment || item?.name);
@@ -292,16 +291,6 @@ export default function HomePageClient({
 
   const videoId = getYouTubeId(video.videoUrl);
   const videoImage = imageSource(video.backgroundImage);
-  const dealImage = imageSource(dealOfWeek.image);
-  const dealTarget = dealOfWeek.endsAt || dealOfWeek.countdownDate;
-  const hasDeal = Boolean(
-    dealOfWeek.badge
-    || dealOfWeek.title
-    || dealOfWeek.description
-    || dealImage
-    || dealTarget
-    || (dealOfWeek.buttonLabel && dealOfWeek.buttonHref)
-  );
   const galleryImages = asArray(home.galleryImages)
     .map((item) => ({
       ...item,
@@ -609,44 +598,6 @@ export default function HomePageClient({
                   {panel.products.length === 0 && <p>{panel.emptyMessage}</p>}
                 </article>
               ))}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {hasDeal && (
-        <section className="sd-section sd-deal-section">
-          <div className="container">
-            <div
-              className="sd-deal-card"
-              style={dealImage ? undefined : { gridTemplateColumns: 'minmax(0, 1fr)' }}
-            >
-              <div className="sd-deal-copy">
-                {dealOfWeek.badge && <span className="sd-deal-label">{dealOfWeek.badge}</span>}
-                {dealOfWeek.title && <h2>{dealOfWeek.title}</h2>}
-                {dealOfWeek.description && <p>{dealOfWeek.description}</p>}
-                {dealTarget && <DealCountdown target={dealTarget} />}
-                {dealOfWeek.buttonLabel && dealOfWeek.buttonHref && (
-                  <Link href={dealOfWeek.buttonHref} className="sd-button sd-button-light">
-                    {dealOfWeek.buttonLabel} <i className="far fa-arrow-right" aria-hidden="true" />
-                  </Link>
-                )}
-              </div>
-              {dealImage && (
-                <div className="sd-deal-visual">
-                  <ContentImage src={dealImage} widths={[420, 760, 1200]} sizes="(max-width: 767px) 90vw, 530px" alt="" />
-                  {dealOfWeek.discountPercent !== undefined && dealOfWeek.discountPercent !== '' && (
-                    <span className="sd-deal-discount">
-                      <strong>
-                        {String(dealOfWeek.discountPercent).includes('%')
-                          ? dealOfWeek.discountPercent
-                          : dealOfWeek.discountPercent + '%'}
-                      </strong>
-                      <span>Off</span>
-                    </span>
-                  )}
-                </div>
-              )}
             </div>
           </div>
         </section>
